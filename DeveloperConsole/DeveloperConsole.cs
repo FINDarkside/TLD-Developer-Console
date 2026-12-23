@@ -3,6 +3,7 @@ using Il2CppTLD.AddressableAssets;
 using Il2CppTLD.Scenes;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Il2CppCollection = Il2CppSystem.Collections.Generic;
 using Scene = UnityEngine.SceneManagement;
@@ -11,10 +12,36 @@ namespace DeveloperConsole {
 
     internal class DeveloperConsole : MelonMod {
 
+        private bool _consoleInitialized;
+        private bool _sceneAutocompleteInitialized;
+
         public override void OnInitializeMelon() {
             FileLog.CreateLogFile();
             AddConsoleCommands();
             Debug.Log($"[{Info.Name}] version {Info.Version} loaded!");
+        }
+
+        public override void OnSceneWasInitialized(int buildIndex, string sceneName) {
+            if (!_consoleInitialized) {
+                GameObject prefab = Addressables.LoadAssetAsync<GameObject>("uConsole").WaitForCompletion();
+                UnityEngine.Object.Instantiate(prefab);
+                uConsole.m_Instance.m_Activate = KeyCode.F1;
+                _consoleInitialized = true;
+            }
+
+            if (!_sceneAutocompleteInitialized) {
+                Il2CppCollection.List<IResourceLocation> scenes = AssetHelper.FindAllAssetsLocations<SceneSet>().Cast<Il2CppCollection.List<IResourceLocation>>();
+                Il2CppCollection.List<string> sceneParameters = new Il2CppCollection.List<string>();
+
+                foreach (IResourceLocation sceneResource in scenes) {
+                    sceneParameters.Add(sceneResource.PrimaryKey);
+                    sceneParameters.Add(sceneResource.PrimaryKey.ToLowerInvariant());
+                }
+                sceneParameters.Sort();
+
+                uConsoleAutoComplete.CreateCommandParameterSet("scene", sceneParameters);
+                _sceneAutocompleteInitialized = true;
+            }
         }
 
         public override void OnApplicationQuit() {
