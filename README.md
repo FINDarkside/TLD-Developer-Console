@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This repository is no longer maintained.**
+>
+> Development of this mod is continued by [DigitalzombieTLD](https://github.com/DigitalzombieTLD) over at [DigitalzombieTLD/TLD-Developer-Console](https://github.com/DigitalzombieTLD/TLD-Developer-Console).
+
 # Developer-Console
 
 A mod for The Long Dark that makes Hinterland's developer console accessible in-game.
